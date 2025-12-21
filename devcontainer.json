@@ -1,6 +1,0 @@
-{
-    "name": "Echo Server Dev",
-    "dockerFile": "../Dockerfile",
-    "forwardPorts": [8080],
-    "postCreateCommand": "g++ -o server echo.cpp -std=c++11"
-}

@@ -5,22 +5,17 @@
 - **Git** (для клонирования репозитория)
 - **Docker Desktop** (запущен и работает)
 - **Visual Studio Code** с расширением [Remote - Containers]
-- **CMake** (версия 3.10 или выше, только для локального запуска без Docker)
-- **Visual Studio** для запуска в одном способе 
 
 ## Инструкция для запуска
-Cкопируйте репозиторий git clone https://github.com/chekalexey/test_task.git
+- Cкопируйте репозиторий git clone https://github.com/chekalexey/test_task.git
+- Перейдите на ветку git checkout "echo_server"
 
 # Запуск через docker
 
 - Откройте папку с проектом в vs code
 - Нажмите  F1 -> Dev Containers: Reopen in Container
-- Скомпилируйте код g++ ./helloworld.cpp -o hello
-- Запустите ./hello
-
-# Запуск через CMake
-
-- Создайте папку build и перейдите в нее
-- Откройте консоль и введите cmake ..
-- После сбора решения в папке появится test_task.sln
-- Откройте его в Visual Studio и запустите.  
+- Скомпилируйте код g++ ./echo.cpp -o echo
+- Запустите ./echo
+- Откройте новый терминал, не закрывая этот
+- Введите curl http://localhost:8080/ и выведется запрос
+- curl -X POST http://localhost:8080/ -d "Hello Docker!"ost:8080/ Выведет запрос и "Hello Docker!"
