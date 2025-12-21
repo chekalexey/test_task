@@ -14,9 +14,10 @@
 
 - Откройте папку с проектом в vs code
 - Нажмите  F1 -> Dev Containers: Reopen in Container
-- Скомпилируйте код g++ ./main.cpp -o calc
-- Запустите ./calc
-- Будет выведена инструкция как работать с транслятором арифметичеких выражений
+- Скомпилируйте сервер  docker build -t server .
+- Запустите сервер docker run -p 8080:8080 server
+- Откройте новый терминал
+- Запрос: curl -X POST http://localhost:8080   -H "Content-Type: application/json"   -d '{"exp":"2+2"}'
 
 # Калькулятор поддерживает
 

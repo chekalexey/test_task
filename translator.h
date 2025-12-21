@@ -574,7 +574,7 @@ static double Translator(std::string str) {
 	std::vector<term*> tmp = LexicalAnalyser(str);
 	if (Parser(tmp) == false) {
 		std::cout << "incorrect input" << std::endl;
-		return 0;
+		return 1.1111111111;
 	}
 
 	if (tmp.size() > 0)

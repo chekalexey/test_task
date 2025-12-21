@@ -1,7 +1,6 @@
 {
-    "name": "Calculator",
-    "build": {
-        "dockerfile": "../Dockerfile"
-    },
-    "runArgs": ["-it"]
+    "name": "Simple Server",
+    "image": "gcc:latest",
+    "runArgs": ["-p", "8080:8080"],
+    "postCreateCommand": "g++ server.cpp -o server"
 }
