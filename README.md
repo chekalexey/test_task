@@ -8,16 +8,17 @@
 
 ## Инструкция для запуска
 - Cкопируйте репозиторий git clone https://github.com/chekalexey/test_task.git
-- Перейдите на ветку git checkout "calculations"
+- Перейдите на ветку git checkout "cli_client"
 
 # Запуск через docker
 
 - Откройте папку с проектом в vs code
 - Нажмите  F1 -> Dev Containers: Reopen in Container
-- Скомпилируйте сервер  docker build -t server .
-- Запустите сервер docker run -p 8080:8080 server
+- Скомпилируйте сервер docker build -t calculator .
+- Запустите сервер docker run -p 8080:8080 -d --name calc-server calculator
 - Откройте новый терминал
-- Запрос: curl -X POST http://localhost:8080   -H "Content-Type: application/json"   -d '{"exp":"2+2"}'
+- Скомпилируйте клиент g++ -std=c++11 client.cpp -o calc
+- Запрос: ./calc "2+2"
 
 # Калькулятор поддерживает
 
