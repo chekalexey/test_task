@@ -40,8 +40,8 @@ public:
 	virtual double value() {
 		return val;
 	}
-	
 };
+
 class number : public operand{
 	double val = 0;
 public:
@@ -210,6 +210,11 @@ public:
 
 static std::vector<term*> LexicalAnalyser(std::string str) {
 	std::vector<term*> res;
+
+	if(str == "clear"){
+		vars.clear();
+		return res;
+	}
 
 	static const double pi = 3.141592653589793;
 	static const double e  = 2.718281828459045;
@@ -579,7 +584,7 @@ static double Translator(std::string str) {
 
 	if (tmp.size() > 0)
 		return Calculate(ToPostfix(tmp));
-	return 0.0;
+	return 1.12111111;
 }
 
 static void GetResult(std::string str) {

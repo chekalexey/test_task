@@ -52,6 +52,9 @@ int main() {
                     if(std::abs(res - 1.1111111111) < 0.0000001){
                         resstr = "incorrect input";
                     }
+                    if(std::abs(res - 1.1211111111) < 0.0000001){
+                        resstr = "";
+                    }
                     response = "{\"res\":\"" + resstr + "\"}";
                 } catch (...) {
                     response = "{\"error\":\"calculation failed\"}";
