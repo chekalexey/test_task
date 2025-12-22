@@ -9,16 +9,22 @@
 int main(int argc, char* argv[]) {
     if (argc < 2) {
         std::cout << "Usage:\n";
-        std::cout << "  " << argv[0] << " echo\n";
+        std::cout << "  " << argv[0] << " \"expression\" [nickname]\n";
+        std::cout << "  " << argv[0] << " echo [nickname]\n";
+        std::cout << "  " << argv[0] << " reset [nickname]\n";
+        std::cout << "\nExamples:\n";
         std::cout << "  " << argv[0] << " \"2+2\"\n";
+        std::cout << "  " << argv[0] << " \"2+2\" alice\n";
+        std::cout << "  " << argv[0] << " reset alice\n";
         return 1;
     }
     
     std::string input = argv[1];
+    std::string nickname = (argc >= 3) ? argv[2] : "";
     
     int sock = socket(AF_INET, SOCK_STREAM, 0);
     if (sock < 0) {
-        std::cout << "Error: cannot create socket" << std::endl;
+        std::cout << "Error: socket" << std::endl;
         return 1;
     }
     
@@ -28,7 +34,7 @@ int main(int argc, char* argv[]) {
     addr.sin_port = htons(8080);
     
     if (inet_pton(AF_INET, "127.0.0.1", &addr.sin_addr) <= 0) {
-        std::cout << "Error: invalid address" << std::endl;
+        std::cout << "Error: address" << std::endl;
         close(sock);
         return 1;
     }
@@ -41,10 +47,17 @@ int main(int argc, char* argv[]) {
     
     std::string json;
     if (input == "echo") {
-        json = "{\"cmd\":\"echo\"}";
+        json = "{\"cmd\":\"echo\"";
+    } else if (input == "reset") {
+        json = "{\"cmd\":\"reset\"";
     } else {
-        json = "{\"exp\":\"" + input + "\"}";
+        json = "{\"exp\":\"" + input + "\"";
     }
+    
+    if (!nickname.empty()) {
+        json += ", \"nick\":\"" + nickname + "\"";
+    }
+    json += "}";
     
     std::string request = 
         "POST / HTTP/1.1\r\n"
@@ -56,40 +69,47 @@ int main(int argc, char* argv[]) {
     
     char buffer[1024];
     memset(buffer, 0, sizeof(buffer));
-    int bytes = recv(sock, buffer, sizeof(buffer) - 1, 0);
+    recv(sock, buffer, sizeof(buffer) - 1, 0);
     
     close(sock);
     
-    if (bytes <= 0) {
-        std::cout << "Error: no response" << std::endl;
-        return 1;
+    std::string response(buffer);
+    
+    size_t res_start = response.find("\"res\":");
+    if (res_start != std::string::npos) {
+        res_start += 6;
+        if (response[res_start] == '"') res_start++;
+        
+        size_t res_end = response.find("\"", res_start);
+        if (res_end == std::string::npos) res_end = response.find(",", res_start);
+        if (res_end == std::string::npos) res_end = response.find("}", res_start);
+        
+        if (res_end != std::string::npos) {
+            std::string result = response.substr(res_start, res_end - res_start);
+            std::cout << result << std::endl;
+        }
     }
     
-    std::string response(buffer);
-    size_t pos = response.find("\"res\":");
+    size_t nick_start = response.find("\"nick\":\"");
+    if (nick_start != std::string::npos) {
+        nick_start += 8;
+        size_t nick_end = response.find("\"", nick_start);
+        if (nick_end != std::string::npos) {
+            std::string nick = response.substr(nick_start, nick_end - nick_start);
+            std::cout << "User: " << nick << std::endl;
+        }
+    }
     
-    if (pos != std::string::npos) {
-        pos += 6; 
-        while (pos < response.size() && 
-               (response[pos] == ' ' || response[pos] == ':')) {
-            pos++;
-        }
+    size_t ops_start = response.find("\"ops\":");
+    if (ops_start != std::string::npos) {
+        ops_start += 5;
+        size_t ops_end = response.find(",", ops_start);
+        if (ops_end == std::string::npos) ops_end = response.find("}", ops_start);
         
-        std::string result;
-        while (pos < response.size()) {
-            char c = response[pos];
-            if (c == ',' || c == '}' || c == '\r' || c == '\n') break;
-            result += c;
-            pos++;
+        if (ops_end != std::string::npos) {
+            std::string ops = response.substr(ops_start, ops_end - ops_start);
+            std::cout << "Operations: " << ops << std::endl;
         }
-        
-        if (!result.empty() && result[0] == '"') {
-            result = result.substr(1, result.size() - 2);
-        }
-        
-        std::cout << result << std::endl;
-    } else {
-        std::cout << "No result in response" << std::endl;
     }
     
     return 0;

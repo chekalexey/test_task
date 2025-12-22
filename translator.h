@@ -82,7 +82,7 @@ public:
 		if (vars.find(name) != vars.end())
 			return vars[name];
 		else
-			throw "the variable has not been initialized";
+			throw std::runtime_error("the variable has not been initialized");
 	}
 	std::string GetName(){
 		return name;
@@ -575,16 +575,33 @@ static std::vector<term*> ToPostfix(std::vector<term*> vr) {
 	return PstForm;
 }
 
-static double Translator(std::string str) {
+static double Translator(std::string str, std::map<std::string, double>& variables) {
+	if(str == "clear"){
+		variables.clear();
+	}
+	vars = variables;
 	std::vector<term*> tmp = LexicalAnalyser(str);
 	if (Parser(tmp) == false) {
 		std::cout << "incorrect input" << std::endl;
 		return 1.1111111111;
 	}
 
-	if (tmp.size() > 0)
-		return Calculate(ToPostfix(tmp));
-	return 1.12111111;
+	double result = 0;
+	try {
+		if (tmp.size() > 0) {
+			result = Calculate(ToPostfix(tmp));
+		} else {
+			result = 1.12111111;
+		}
+	} catch (const std::runtime_error& e) {
+		std::cerr << "Exception in calculation: " << e.what() << std::endl;
+		return 1.1311111111;
+	} catch (...) {
+		std::cerr << "Exception in calculation" << std::endl;
+		return 1.1111111111;
+	}
+	variables = vars;
+	return result;
 }
 
 static void GetResult(std::string str) {
